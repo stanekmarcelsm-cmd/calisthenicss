@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Calisthenics" />
+  <title>Calisthenics — Training Tracker</title>
+  <style>
+    :root {
+      --bg: #070908;
+      --card: #101613;
+      --card-2: #151d19;
+      --border: #223029;
+      --text: #f3f7f5;
+      --muted: #93a39a;
+      --accent: #35d07f;
+      --accent-ink: #04130b;
+      --accent-soft: rgba(53, 208, 127, 0.14);
+      --danger: #ff6b6b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 124px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #102018 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    .wrap { max-width: 540px; margin: 0 auto; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--accent); color: var(--accent-ink);
+      display: grid; place-items: center; font-weight: 800; font-size: 20px;
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.06em; font-size: 16px; }
+    .brand-sub { color: var(--muted); font-size: 11px; letter-spacing: 0.14em; }
+
+    .workout-tag {
+      text-align: right; color: var(--muted);
+      font-size: 11px; letter-spacing: 0.1em; line-height: 1.25;
+    }
+
+    .hero {
+      background: linear-gradient(160deg, #132119 0%, var(--card) 100%);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; margin-bottom: 14px;
+    }
+
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    h1 { margin: 0; font-size: 24px; line-height: 1.15; }
+    .quote { margin: 6px 0 14px; color: var(--muted); font-size: 14px; }
+
+    .badge {
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(53, 208, 127, 0.35);
+      padding: 6px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+
+    .progress-row {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 8px;
+    }
+
+    .bar {
+      height: 8px; border-radius: 999px;
+      background: #0b0f0d; overflow: hidden; border: 1px solid var(--border);
+    }
+
+    .bar > div { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
+
+    .days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+
+    .day-btn {
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 6px; font-weight: 700; font-size: 13px;
+      cursor: pointer; line-height: 1.2;
+    }
+
+    .day-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 4px 2px 10px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; padding: 4px 6px; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+
+    .item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+
+    .item.done { opacity: 0.65; }
+
+    .check {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid #3c5045; background: transparent;
+      color: var(--accent-ink); flex-shrink: 0; margin-top: 2px;
+      display: grid; place-items: center; font-weight: 900; cursor: pointer;
+    }
+
+    .item.done .check { background: var(--accent); border-color: var(--accent); }
+
+    .content { flex: 1; min-width: 0; }
+    .title { font-weight: 700; font-size: 16px; line-height: 1.25; }
+    .item.done .title { text-decoration: line-through; color: var(--muted); }
+
+    .meta {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      color: var(--muted); font-size: 13px; margin-top: 4px;
+    }
+
+    .pill-btn {
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid rgba(53, 208, 127, 0.35);
+      border-radius: 999px; padding: 2px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .edit-btn {
+      background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px; padding: 2px 9px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .edit-form {
+      margin-top: 10px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px;
+    }
+
+    .edit-row { display: grid; grid-template-columns: 1fr 84px; gap: 8px; }
+
+    .edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .save-btn {
+      background: var(--accent); color: var(--accent-ink);
+      border: none; border-radius: 10px; padding: 8px 12px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    .cancel-btn {
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; font-size: 12px; cursor: pointer;
+    }
+
+    .del-btn {
+      margin-left: auto; background: transparent; color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+    }
+
+    .add-box {
+      margin-top: 14px; background: var(--card);
+      border: 1px dashed #2e4338; border-radius: 18px; padding: 14px;
+    }
+
+    .add-grid { display: grid; grid-template-columns: 1fr 84px; gap: 8px; }
+
+    input {
+      width: 100%; background: #0b0f0d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 14px; outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    .add-note { margin-top: 8px; }
+
+    .add-btn {
+      margin-top: 8px; width: 100%;
+      background: var(--accent); color: var(--accent-ink);
+      border: none; border-radius: 12px; padding: 12px;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    .timer-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(9, 13, 11, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .timer-inner {
+      max-width: 540px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .timer-label { font-size: 10px; letter-spacing: 0.12em; color: var(--muted); }
+    .timer-clock { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .timer-actions { display: flex; gap: 6px; align-items: center; }
+
+    .preset {
+      background: var(--card-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .start-btn {
+      background: var(--accent); color: var(--accent-ink);
+      border: none; border-radius: 12px;
+      padding: 10px 16px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">C</div>
+        <div>
+          <div class="brand-title">CALISTHENICS</div>
+          <div class="brand-sub">TRAINING TRACKER</div>
+        </div>
+      </div>
+      <div class="workout-tag">YOUR<br />WORKOUT</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 id="dayTitle">Dzień 2: Pull</h1>
+          <p class="quote">Siła zaczyna się od konsekwencji.</p>
+        </div>
+        <span class="badge">4-DAY SPLIT</span>
+      </div>
+      <div class="progress-row">
+        <span>POSTĘP TRENINGU</span>
+        <span id="progressText">0/5</span>
+      </div>
+      <div class="bar"><div id="progressFill"></div></div>
+    </section>
+
+    <nav class="days" id="dayTabs">
+      <button class="day-btn" data-day="0">1 · Push</button>
+      <button class="day-btn" data-day="1">2 · Pull</button>
+      <button class="day-btn" data-day="2">3 · Nogi</button>
+      <button class="day-btn" data-day="3">4 · Klatka+Plecy</button>
+    </nav>
+
+    <div class="section-head">
+      <h2>Ćwiczenia</h2>
+      <button class="link-btn" id="resetDayBtn">Resetuj dzień ↻</button>
+    </div>
+
+    <div class="list" id="exerciseList"></div>
+
+    <form class="add-box" id="addForm">
+      <div class="add-grid">
+        <input id="newName" type="text" placeholder="Nowe ćwiczenie" required />
+        <input id="newSets" type="number" min="1" max="20" value="3" aria-label="Serie" />
+      </div>
+      <input class="add-note" id="newNote" type="text" placeholder="Opis / zakres (opcjonalnie)" />
+      <button class="add-btn" type="submit">+ Dodaj ćwiczenie</button>
+    </form>
+  </div>
+
+  <div class="timer-bar">
+    <div class="timer-inner">
+      <div>
+        <div class="timer-label">PRZERWA MIĘDZY SERIAMI</div>
+        <div class="timer-clock" id="timerClock">01:29</div>
+      </div>
+      <div class="timer-actions">
+        <button class="preset" data-sec="60">60s</button>
+        <button class="preset" data-sec="90">90s</button>
+        <button class="preset" data-sec="150">150s</button>
+        <button class="start-btn" id="timerToggle">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "calisthenics_tracker_v3";
+
+    const DEFAULT_PLAN = [
+      {
+        title: "Dzień 1: Push",
+        exercises: [
+          { id: "d1-1", name: "Głębokie pompki na paraletkach", sets: 4, note: "8–15 • klatka głęboko, 1 s pauzy", done: false },
+          { id: "d1-2", name: "Pike push-ups na paraletkach", sets: 4, note: "6–12 • biodra wysoko, trudniej: stopy na kanapie", done: false },
+          { id: "d1-3", name: "Pompki wąskie / diamentowe", sets: 3, note: "8–15 • paraletki blisko i równolegle", done: false },
+          { id: "d1-4", name: "Dipy o kanapę / krzesło", sets: 3, note: "10–15 • nogi wyprostowane = trudniej", done: false },
+          { id: "d1-5", name: "L-sit / tucked L-sit", sets: 3, note: "max s • odpychaj się barkami", done: false }
+        ]
+      },
+      {
+        title: "Dzień 2: Pull",
+        exercises: [
+          { id: "d2-1", name: "Podciąganie (nachwyt / neutral)", sets: 4, note: "3–4 czyste + 1–2 neg. • zejście 4–5 s", done: false },
+          { id: "d2-2", name: "Podciąganie podchwytem", sets: 3, note: "3–6 czystych • bez szarpania i bujania", done: false },
+          { id: "d2-3", name: "Izometria w górze + negatyw", sets: 3, note: "(10–15 s + 5 s) • na wysokim drążku", done: false },
+          { id: "d2-4", name: "Zwis łopatkowy (scapular pulls)", sets: 3, note: "8–12 • praca łopatek bez uginania łokci", done: false },
+          { id: "d2-5", name: "Unoszenie nóg / kolana w zwisie", sets: 3, note: "8–15 • bez bujania biodrami", done: false }
+        ]
+      },
+      {
+        title: "Dzień 3: Nogi",
+        exercises: [
+          { id: "d3-1", name: "Przysiady bułgarskie", sets: 4, note: "8–12 / noga • 1–2 s pauzy na dole", done: false },
+          { id: "d3-2", name: "Pistol / shrimp squat do krzesła", sets: 3, note: "5–10 / noga • kontrolowane zejście", done: false },
+          { id: "d3-3", name: "Zakroki w miejscu", sets: 3, note: "10–14 / noga • lekkie pochylenie tułowia", done: false },
+          { id: "d3-4", name: "Wspięcia na palce jednonóż", sets: 3, note: "12–20 / noga • pauza na górze", done: false },
+          { id: "d3-5", name: "Obwód końcowy (40 s / 20 s)", sets: 3, note: "pompki → przysiady → hollow body", done: false }
+        ]
+      },
+      {
+        title: "Dzień 4: Klatka+Plecy",
+        exercises: [
+          { id: "d4-1", name: "Pompki z pauzą na dole (paraletki)", sets: 3, note: "8–12 • rozciągnięcie klatki", done: false },
+          { id: "d4-2", name: "Pompki z szerokim rozstawem", sets: 3, note: "10–15 • łokcie ok. 45°", done: false },
+          { id: "d4-3", name: "Podciąganie neutralne / negatywy", sets: 3, note: "3–4 czyste (lub 5 s dół)", done: false },
+          { id: "d4-4", name: "Martwy / aktywny zwis z pauzą", sets: 3, note: "20–30 s • chwyt i najszerszy", done: false },
+          { id: "d4-5", name: "Superman / reverse snow angels", sets: 3, note: "12–15 • tył barków i prostowniki", done: false }
+        ]
+      }
+    ];
+
+    let state = loadState();
+    let editingId = null;
+    let timerSec = 89;
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { activeDay: 1, plan: DEFAULT_PLAN };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function render() {
+      const day = state.plan[state.activeDay];
+      document.getElementById("dayTitle").textContent = day.title;
+
+      document.querySelectorAll(".day-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === state.activeDay);
+      });
+
+      const doneCount = day.exercises.filter(e => e.done).length;
+      const totalCount = day.exercises.length;
+      document.getElementById("progressText").textContent = `${doneCount}/${totalCount}`;
+      document.getElementById("progressFill").style.width =
+        totalCount ? `${(doneCount / totalCount) * 100}%` : "0%";
+
+      const list = document.getElementById("exerciseList");
+      list.innerHTML = "";
+
+      day.exercises.forEach((ex, i) => {
+        const isEditing = editingId === ex.id;
+        const card = document.createElement("div");
+        card.className = `item ${ex.done ? "done" : ""}`;
+        card.innerHTML = `
+          <button class="check" aria-label="Odhacz">${ex.done ? "✓" : ""}</button>
+          <div class="content">
+            <div class="title">${escapeHtml(ex.name)}</div>
+            <div class="meta">
+              <span>${ex.sets} serie${ex.note ? ` • ${escapeHtml(ex.note)}` : ""}</span>
+              <button class="pill-btn add-set" type="button">+ seria</button>
+              <button class="edit-btn" type="button">${isEditing ? "Zamknij" : "Edytuj"}</button>
+            </div>
+            ${isEditing ? `
+              <div class="edit-form">
+                <div class="edit-row">
+                  <input class="edit-name" type="text" value="${escapeHtml(ex.name)}" placeholder="Nazwa ćwiczenia" />
+                  <input class="edit-sets" type="number" min="1" max="20" value="${ex.sets}" aria-label="Serie" />
+                </div>
+                <input class="edit-note" type="text" value="${escapeHtml(ex.note || "")}" placeholder="Opis / zakres" />
+                <div class="edit-actions">
+                  <button class="save-btn" type="button">Zapisz</button>
+                  <button class="cancel-btn" type="button">Anuluj</button>
+                  <button class="del-btn" type="button">Usuń</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        card.querySelector(".check").onclick = () => {
+          ex.done = !ex.done;
+          saveState();
+          render();
+        };
+
+        card.querySelector(".add-set").onclick = () => {
+          ex.sets = Math.min(20, ex.sets + 1);
+          saveState();
+          render();
+        };
+
+        card.querySelector(".edit-btn").onclick = () => {
+          editingId = isEditing ? null : ex.id;
+          render();
+        };
+
+        if (isEditing) {
+          card.querySelector(".save-btn").onclick = () => {
+            const nameVal = card.querySelector(".edit-name").value.trim();
+            const setsVal = Math.max(1, Math.min(20, Number(card.querySelector(".edit-sets").value) || 1));
+            const noteVal = card.querySelector(".edit-note").value.trim();
+            if (!nameVal) return;
+            ex.name = nameVal;
+            ex.sets = setsVal;
+            ex.note = noteVal;
+            editingId = null;
+            saveState();
+            render();
+          };
+
+          card.querySelector(".cancel-btn").onclick = () => {
+            editingId = null;
+            render();
+          };
+
+          card.querySelector(".del-btn").onclick = () => {
+            day.exercises.splice(i, 1);
+            editingId = null;
+            saveState();
+            render();
+          };
+        }
+
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("dayTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".day-btn");
+      if (!btn) return;
+      state.activeDay = Number(btn.dataset.day);
+      editingId = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("resetDayBtn").addEventListener("click", () => {
+      state.plan[state.activeDay].exercises.forEach(e => { e.done = false; });
+      saveState();
+      render();
+    });
+
+    document.getElementById("addForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const nameInput = document.getElementById("newName");
+      const setsInput = document.getElementById("newSets");
+      const noteInput = document.getElementById("newNote");
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      const sets = Math.max(1, Math.min(20, Number(setsInput.value) || 3));
+      const note = noteInput.value.trim();
+      state.plan[state.activeDay].exercises.push({
+        id: `custom-${Date.now()}`,
+        name,
+        sets,
+        note,
+        done: false
+      });
+
+      nameInput.value = "";
+      noteInput.value = "";
+      setsInput.value = "3";
+      saveState();
+      render();
+    });
+
+    function renderTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      document.getElementById("timerClock").textContent = `${m}:${s}`;
+    }
+
+    document.querySelectorAll(".preset").forEach(btn => {
+      btn.onclick = () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSec = Number(btn.dataset.sec);
+        document.getElementById("timerToggle").textContent = "Start";
+        renderTimer();
+      };
+    });
+
+    document.getElementById("timerToggle").onclick = () => {
+      const btn = document.getElementById("timerToggle");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Start";
+        return;
+      }
+      btn.textContent = "Pauza";
+      timerInterval = setInterval(() => {
+        if (timerSec > 0) {
+          timerSec -= 1;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = "Start";
+        }
+      }, 1000);
+    };
+
+    render();
+    renderTimer();
+  </script>
+</body>
+</html>
